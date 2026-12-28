@@ -1,1134 +1,784 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mohan Sudhandhiram M — Hardware-Aware AI Engineer</title>
-
-<meta name="description" content="Mohan Sudhandhiram M — Hardware-Aware AI Engineer. Bare-metal firmware (STM32, ESP32), custom RTOS, and TinyML/Edge AI on constrained hardware.">
-<meta name="author" content="Mohan Sudhandhiram M">
-
-<meta property="og:type" content="website">
-<meta property="og:title" content="Mohan Sudhandhiram M — Hardware-Aware AI Engineer">
-<meta property="og:description" content="Bare-metal firmware, custom RTOS, and TinyML/Edge AI on constrained hardware.">
-<meta property="og:image" content="https://raw.githubusercontent.com/mohansudhandhiram-2k07/mohansudhandhiram-2k07/main/og-banner.png">
-
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mohan Sudhandhiram M — Hardware-Aware AI Engineer">
-<meta name="twitter:description" content="Bare-metal firmware, custom RTOS, and TinyML/Edge AI on constrained hardware.">
-
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2316161e'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='30' fill='%239ece6a' text-anchor='middle'%3E%3E_%3C/text%3E%3C/svg%3E">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-
-  :root {
-    --paper: #1a1b26;
-    --paper-grid: #16161e;
-    --panel: #24283b;
-    --ink: #c0caf5;
-    --ink-soft: #565f89;
-    --line: #292e42;
-    --blueprint: #7aa2f7;
-    --copper: #e0af68;
-    --copper-soft: #414868;
-    --signal: #9ece6a;
-    --code-bg: #16161e;
-    --code-text: #9aa5ce;
-    --code-dim: #565f89;
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-body: 'IBM Plex Sans', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
-
-    --rail-w: 260px;
-    --gutter: clamp(20px, 5vw, 72px);
-  }
-
-  * { box-sizing: border-box; }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-  }
-
-  body {
-    margin: 0;
-    background-color: var(--paper);
-    background-image:
-      linear-gradient(var(--paper-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
-    background-size: 42px 42px;
-    color: var(--ink);
-    font-family: var(--font-body);
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  a { color: inherit; text-decoration: none; transition: color 0.2s; }
-  a:hover { color: var(--blueprint); }
-
-  ::selection {
-    background: var(--copper);
-    color: var(--paper-grid);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--signal);
-    outline-offset: 3px;
-  }
-
-  code, .mono {
-    font-family: var(--font-mono);
-  }
-
-  /* ---------- layout shell ---------- */
-
-  .shell {
-    display: flex;
-    max-width: 1240px;
-    margin: 0 auto;
-    min-height: 100vh;
-    align-items: flex-start;
-  }
-
-  /* ---------- left rail: memory map ---------- */
-
-  .rail {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    width: var(--rail-w);
-    flex: 0 0 var(--rail-w);
-    padding: 40px 22px 40px 28px;
-    border-right: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .rail-top .rail-brand {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-soft);
-    letter-spacing: 0.06em;
-    margin-bottom: 6px;
-  }
-
-  .rail-top .rail-name {
-    font-family: var(--font-display);
-    font-size: 19px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 28px;
-    line-height: 1.3;
-  }
-
-  .memmap-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--ink-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    margin-bottom: 12px;
-  }
-
-  .memmap {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-left: 1px solid var(--line);
-  }
-
-  .memmap li { position: relative; }
-
-  .memmap a {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    text-decoration: none;
-    padding: 9px 0 9px 16px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--ink-soft);
-    transition: color 0.15s ease, border-color 0.15s ease;
-    border-left: 2px solid transparent;
-    margin-left: -1px;
-  }
-
-  .memmap a:hover,
-  .memmap a:focus-visible,
-  .memmap a.active {
-    color: var(--blueprint);
-    border-left-color: var(--blueprint);
-  }
-
-  .memmap .addr {
-    color: var(--copper);
-    font-weight: 500;
-  }
-
-  .memmap .label {
-    color: inherit;
-  }
-
-  .rail-bottom {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-soft);
-  }
-
-  .rail-bottom .status-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .dot-live {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--signal);
-    box-shadow: 0 0 0 0 rgba(158, 206, 106, 0.6);
-    animation: pulse 2.2s infinite;
-    flex: none;
-  }
-
-  @keyframes pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(158, 206, 106, 0.55); }
-    70%  { box-shadow: 0 0 0 7px rgba(158, 206, 106, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(158, 206, 106, 0); }
-  }
-
-  .rail-bottom a {
-    display: block;
-    color: var(--ink-soft);
-    text-decoration: none;
-    margin-bottom: 4px;
-  }
-  .rail-bottom a:hover { color: var(--blueprint); }
-
-  .rail-resume {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 14px;
-    padding: 8px 12px;
-    border: 1px solid var(--copper-soft);
-    border-radius: 2px;
-    color: var(--copper) !important;
-    font-size: 11.5px;
-  }
-  .rail-resume:hover {
-    border-color: var(--copper);
-    color: var(--copper) !important;
-  }
-  .rail-resume::before { content: "↓"; }
-
-  /* ---------- right column ---------- */
-
-  .main {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 40px var(--gutter) 100px;
-  }
-
-  .banner {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--paper-grid);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 44px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .banner-caption {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-soft);
-    text-align: center;
-    padding: 0 24px;
-    letter-spacing: 0.03em;
-  }
-
-  .banner-caption strong {
-    display: block;
-    color: var(--copper);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-
-  section {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 56px;
-    margin-bottom: 56px;
-    scroll-margin-top: 40px;
-  }
-
-  section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-  }
-
-  .section-tag {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--copper);
-    letter-spacing: 0.08em;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .section-tag::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--line);
-  }
-
-  h1, h2, h3 {
-    font-family: var(--font-display);
-    color: var(--ink);
-    margin: 0;
-  }
-
-  .section-h2 {
-    font-size: 24px;
-    margin-bottom: 22px;
-  }
-
-  /* ---------- hero ---------- */
-
-  .hero-name {
-    font-size: clamp(30px, 4vw, 42px);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin-bottom: 10px;
-  }
-
-  .hero-headline {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: clamp(14px, 1.6vw, 16px);
-    color: var(--blueprint);
-    margin-bottom: 28px;
-  }
-
-  .hero-headline .dot-live { flex: none; }
-
-  .hero-lede {
-    max-width: 62ch;
-    color: var(--ink);
-    font-size: 15.5px;
-    margin-bottom: 34px;
-  }
-
-  .stat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    margin-bottom: 40px;
-  }
-
-  .stat {
-    background: var(--panel);
-    padding: 18px 20px;
-  }
-
-  .stat-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--ink-soft);
-    margin-bottom: 8px;
-  }
-
-  .stat-value {
-    font-family: var(--font-mono);
-    font-size: 18px;
-    color: var(--signal);
-    font-weight: 500;
-  }
-
-  .stat-sub {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--code-text);
-    margin-top: 2px;
-  }
-
-  .accolades {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .accolade {
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 16px;
-    align-items: baseline;
-    font-size: 14px;
-  }
-
-  .accolade .rank {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--copper);
-    border: 1px solid var(--copper-soft);
-    padding: 3px 8px;
-    text-align: center;
-    border-radius: 2px;
-    white-space: nowrap;
-  }
-
-  .accolade .desc strong { color: var(--ink); }
-  .accolade .desc span { color: var(--ink-soft); }
-
-  /* ---------- stack section ---------- */
-
-  .stack-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-  }
-
-  .stack-group {
-    background: var(--panel);
-    padding: 20px 22px;
-  }
-
-  .stack-group-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--copper);
-    margin-bottom: 14px;
-  }
-
-  .stack-chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  /* ---------- project cards ---------- */
-
-  .card-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    padding: 24px 26px;
-    position: relative;
-    transition: border-color 0.15s ease;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .card:hover {
-    border-color: var(--copper-soft);
-  }
-
-  .card-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 10px;
-  }
-
-  .card-title {
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .card-kicker {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-soft);
-    white-space: nowrap;
-    padding-top: 4px;
-  }
-
-  .card-body {
-    font-size: 14.5px;
-    color: var(--ink);
-    max-width: 68ch;
-    margin-bottom: 16px;
-    flex-grow: 1;
-  }
-
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-
-  .chip {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--code-text);
-    background: var(--code-bg);
-    border: 1px solid var(--line);
-    padding: 4px 10px;
-    border-radius: 2px;
-  }
-
-  .card-links {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    display: flex;
-    gap: 16px;
-    margin-top: auto;
-  }
-
-  .card-links a {
-    color: var(--blueprint);
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .card-links a::after {
-    content: "↗";
-    font-size: 10px;
-  }
-
-  /* ---------- dev log terminal ---------- */
-
-  .terminal {
-    background: var(--code-bg);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .terminal-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .terminal-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-  }
-  .terminal-dot.r { background: #f7768e; }
-  .terminal-dot.y { background: var(--copper); }
-  .terminal-dot.g { background: var(--signal); }
-
-  .terminal-title {
-    margin-left: 8px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--ink-soft);
-  }
-
-  .terminal-body {
-    padding: 20px 22px 24px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--code-text);
-    overflow-x: auto;
-  }
-
-  .terminal-body .ln { display: flex; gap: 10px; margin-bottom: 6px; white-space: pre; }
-  .terminal-body .no { color: var(--code-dim); flex: none; width: 18px; text-align: right; }
-  .terminal-body .prompt { color: var(--signal); }
-  .terminal-body .path { color: var(--blueprint); }
-  .terminal-body .comment { color: var(--code-dim); }
-  .terminal-body .flag { color: var(--copper); }
-
-  .caret {
-    display: inline-block;
-    width: 7px;
-    height: 14px;
-    background: var(--signal);
-    margin-left: 2px;
-    animation: blink 1.1s steps(1) infinite;
-    vertical-align: middle;
-  }
-
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
-
-  .dev-note {
-    margin-top: 18px;
-    font-size: 14px;
-    color: var(--ink-soft);
-    max-width: 62ch;
-  }
-
-  .dev-note strong { color: var(--ink); font-weight: 500; }
-
-  /* ---------- contact section ---------- */
-
-  .contact-wrap {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    margin-bottom: 22px;
-  }
-
-  .contact-tile {
-    background: var(--panel);
-    padding: 20px 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .contact-tile-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--ink-soft);
-  }
-
-  .contact-tile a,
-  .contact-tile span.value {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    color: var(--ink);
-  }
-
-  .contact-tile a:hover { color: var(--blueprint); }
-
-  .contact-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--signal);
-    border: 1px solid var(--copper-soft);
-    padding: 10px 18px;
-    border-radius: 2px;
-  }
-  .contact-cta:hover {
-    border-color: var(--signal);
-    color: var(--signal);
-  }
-  .contact-cta::before { content: "↓"; }
-
-  footer.rail-bottom-mobile { display: none; }
-
-  /* ---------- responsive ---------- */
-
-  @media (max-width: 880px) {
-    .shell { flex-direction: column; }
-
-    .rail {
-      position: static;
-      width: 100%;
-      flex: none;
-      height: auto;
-      border-right: none;
-      border-bottom: 1px solid var(--line);
-      padding: 24px var(--gutter);
-      flex-direction: column;
-      gap: 20px;
-      z-index: 10;
-      background: var(--paper);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohan Sudhandhiram M | Embedded Systems &amp; Edge AI</title>
+  <meta name="description" content="Engineering portfolio of Mohan Sudhandhiram M — Embedded Systems, ARM Cortex-M4, ESP32, C/C++, and Edge AI / TinyML." />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #161920;
+      --surface-hover: #1c202a;
+      --border: #262b36;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.12);
+      --ok: #3fb950;
+      --warn: #d29922;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    .memmap {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code, .mono { font-family: var(--mono); }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 21, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+    .brand span { color: var(--accent); }
+
+    nav.links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    nav.links a { color: var(--muted); }
+    nav.links a:hover { color: var(--accent); text-decoration: none; }
+
+    /* Sections */
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Hero */
+    .hero { padding: 64px 0 48px; }
+    .hero h1 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+    .hero .role {
+      font-family: var(--mono);
+      font-size: 16px;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .hero .meta {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+    .hero .meta strong { color: var(--text); }
+
+    .actions {
       display: flex;
       flex-wrap: wrap;
-      border-left: none;
-      border-top: 1px solid var(--line);
-      padding-top: 6px;
+      gap: 10px;
+      align-items: center;
     }
 
-    .memmap li { flex: 1 1 auto; }
-
-    .memmap a {
-      padding: 8px 12px;
-      border-left: none;
-      border-bottom: 2px solid transparent;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .memmap a:hover, .memmap a:focus-visible, .memmap a.active {
-      border-left: none;
-      border-bottom-color: var(--blueprint);
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
     }
 
-    .rail-bottom { display: none; }
-    footer.rail-bottom-mobile {
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .card ul { padding-left: 18px; }
+    .card li { margin-bottom: 6px; }
+    .card strong { color: var(--text); }
+
+    /* Skills tags */
+    .tag-row {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 16px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-soft);
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
     }
 
-    .main { padding: 32px var(--gutter) 80px; }
+    /* Project Cards */
+    .project {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .project-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .project-head h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .project-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .project-badge.award {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: rgba(63, 185, 80, 0.1);
+    }
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .p-row {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      align-items: baseline;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .p-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .p-label.broke { color: var(--warn); }
 
-    .accolade { grid-template-columns: 68px 1fr; }
-  }
+    @media (max-width: 600px) {
+      .p-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
 
-  @media (max-width: 520px) {
-    .stat-grid { grid-template-columns: 1fr 1fr; }
-    .card-head { flex-direction: column; }
-  }
+    .project-links {
+      margin-top: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-</style>
+    /* Gallery slots */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .artifact-slot {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 28px 16px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .artifact-slot strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    /* Certs */
+    .cert-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .cert-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .cert-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .cert-item .score {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Print to PDF */
+    @media print {
+      body { background: #fff; color: #111; font-size: 11px; }
+      header.topbar, .no-print { display: none !important; }
+      section { padding: 18px 0; border-bottom: 1px solid #ddd; break-inside: avoid; }
+      .hero { padding: 12px 0 18px; }
+      .card, .project, .cert-item, .artifact-slot {
+        background: #fff;
+        border: 1px solid #ccc;
+        break-inside: avoid;
+      }
+      .p-label, .brand span, .section-tag, .hero .role, a { color: #0b5394 !important; }
+      .p-label.broke { color: #994d00 !important; }
+      .cert-item .score { color: #1e6b34 !important; }
+      .muted, .card p, .card li, .p-row, .hero .meta { color: #333 !important; }
+      .btn { border: 1px solid #999; color: #111; background: #f6f6f6; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="shell">
+  <header class="topbar">
+    <div class="container nav-inner">
+      <div class="brand">mohan<span>@cortex</span>:~$</div>
+      <nav class="links">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#workbench">Workbench</a>
+        <a href="#gallery">Artifacts</a>
+        <a href="#certs">Certs</a>
+        <a href="#goals">Goals</a>
+      </nav>
+    </div>
+  </header>
 
-  <!-- ============ LEFT RAIL — MEMORY MAP ============ -->
-  <nav class="rail" aria-label="Section navigation">
-    <div class="rail-top">
-      <div class="rail-brand">// memory_map.h</div>
-      <div class="rail-name">Mohan<br>Sudhandhiram&nbsp;M</div>
+  <main class="container">
 
-      <div class="memmap-label">Segments</div>
-      <ul class="memmap">
-        <li><a href="#root"><span class="addr">0x0000</span><span class="label">ROOT</span></a></li>
-        <li><a href="#stack"><span class="addr">0x0800</span><span class="label">STACK/</span></a></li>
-        <li><a href="#sys_arch"><span class="addr">0x1000</span><span class="label">SYS_ARCH/</span></a></li>
-        <li><a href="#edge_ai"><span class="addr">0x2000</span><span class="label">EDGE_AI/</span></a></li>
-        <li><a href="#dev_log"><span class="addr">0x3000</span><span class="label">DEV_LOG/</span></a></li>
-        <li><a href="#contact"><span class="addr">0x4000</span><span class="label">CONTACT/</span></a></li>
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="section-tag">Portfolio // Embedded Systems &amp; Edge AI</div>
+      <h1>Mohan Sudhandhiram M</h1>
+      <div class="role">Embedded Systems &amp; Edge AI Engineer</div>
+      <p class="meta">
+        Second-year <strong>B.E. Electronics &amp; Communication Engineering</strong> at Sri Eshwar College of Engineering (CGPA: 9.06) and concurrent <strong>B.S. Data Science &amp; Applications</strong> student at IIT Madras (CGPA: 8.17). Focused on ARM Cortex-M4, ESP32, C/C++, hardware debugging, and TinyML.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="assets/Mohan_Sudhandhiram_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <a class="btn" href="https://github.com/mohansudhandhiram-2k07" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/mohan-sudhandhiram-m-820731375" target="_blank" rel="noopener">LinkedIn</a>
+        <button class="btn no-print" id="copyEmailBtn" type="button" onclick="copyEmail()">Copy Email</button>
+        <a class="btn" href="mailto:mohan86108@gmail.com">mohan86108@gmail.com</a>
+        <a class="btn" href="mailto:mohansudhandhiram.m2025ece@sece.ac.in">mohansudhandhiram.m2025ece@sece.ac.in</a>
+      </div>
+    </section>
+
+    <!-- 01. ABOUT -->
+    <section id="about">
+      <div class="section-tag">01 // About Me</div>
+      <h2>Hardware-Aware Engineering</h2>
+      <p style="color: var(--muted); max-width: 780px;">
+        I enjoy understanding what happens beneath the abstraction layer—startup routines, linker scripts, clock trees, bus timing, and signal integrity verified on an oscilloscope—while also being pragmatic about using vendor HALs, SDKs (like ESP-IDF), and FreeRTOS when shipping production features quickly. Every design decision I make accounts for real hardware constraints: clock cycles, memory footprint, interrupt latency, and power draw. I am targeting roles in embedded systems, firmware, and Edge AI / TinyML.
+      </p>
+    </section>
+
+    <!-- 02. SKILLS -->
+    <section id="skills">
+      <div class="section-tag">02 // Technical Skills</div>
+      <h2>Artifact-Backed Stack</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Embedded &amp; Architecture</h3>
+          <div class="tag-row">
+            <span class="tag">C (C11)</span>
+            <span class="tag">ARM Cortex-M4</span>
+            <span class="tag">STM32F446RE / F407</span>
+            <span class="tag">ESP32 / ESP-IDF</span>
+            <span class="tag">FreeRTOS</span>
+            <span class="tag">8051 &amp; x86 ASM</span>
+          </div>
+          <p><strong>Proof:</strong>
+            <a href="https://github.com/mohansudhandhiram-2k07/stm32-hexapod-platform" target="_blank" rel="noopener">stm32-hexapod-platform</a>,
+            <a href="https://github.com/mohansudhandhiram-2k07/onewire-driver" target="_blank" rel="noopener">onewire-driver</a>,
+            <a href="https://github.com/mohansudhandhiram-2k07/chip8-emulator-c" target="_blank" rel="noopener">chip8-emulator-c</a>, and
+            <a href="assets/certs/Computer_Architecture_nptel.pdf" target="_blank" rel="noopener">NPTEL Computer Architecture (Top 5%)</a>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Languages &amp; Core CS</h3>
+          <div class="tag-row">
+            <span class="tag">C</span>
+            <span class="tag">C++</span>
+            <span class="tag">Python</span>
+            <span class="tag">Java</span>
+            <span class="tag">SQL / MySQL</span>
+          </div>
+          <p><strong>Proof:</strong>
+            <a href="https://github.com/mohansudhandhiram-2k07/esp32-rtos-latency-benchmark" target="_blank" rel="noopener">esp32-rtos-latency-benchmark</a>,
+            <a href="assets/certs/DSA_ABDUL_SIR.pdf" target="_blank" rel="noopener">Mastering DSA (76 hrs)</a>, and
+            <a href="assets/certs/joy_of_python_nptel.pdf" target="_blank" rel="noopener">NPTEL Python (93%, Gold)</a>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Protocols, Sensors &amp; CAD</h3>
+          <div class="tag-row">
+            <span class="tag">I2C / UART / 1-Wire</span>
+            <span class="tag">PWM / TIM / ADC</span>
+            <span class="tag">MPU6050 / PCA9685</span>
+            <span class="tag">Fusion 360</span>
+            <span class="tag">Bambu Studio</span>
+          </div>
+          <p><strong>Proof:</strong>
+            Bare-metal I2C2 IMU &amp; TIM2 PWM in <a href="https://github.com/mohansudhandhiram-2k07/stm32-hexapod-platform" target="_blank" rel="noopener">stm32-hexapod-platform</a>, half-duplex USART1 in <a href="https://github.com/mohansudhandhiram-2k07/onewire-driver" target="_blank" rel="noopener">onewire-driver</a>, and <a href="https://github.com/mohansudhandhiram-2k07/CogniLog" target="_blank" rel="noopener">CogniLog</a>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>CLI &amp; Debug Toolchain</h3>
+          <div class="tag-row">
+            <span class="tag">Ubuntu Linux (Dual Boot)</span>
+            <span class="tag">Neovim</span>
+            <span class="tag">GNU Make</span>
+            <span class="tag">arm-none-eabi-gcc/gdb</span>
+            <span class="tag">OpenOCD</span>
+          </div>
+          <p><strong>Proof:</strong> Keyboard-driven build/flash/debug workflow; hardware timing validated on Siglent SDS 1102CML+ DSO (<a href="https://www.linkedin.com/posts/mohan-sudhandhiram-m-820731375_embeddedsystems-stm32-baremetal-ugcPost-7541128854300426240-mV46/" target="_blank" rel="noopener">STM32 bring-up post</a>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. PROJECTS -->
+    <section id="projects">
+      <div class="section-tag">03 // Projects</div>
+      <h2>Selected Builds &amp; Engineering Logs</h2>
+
+      <!-- 3.1 Hexapod -->
+      <article class="project">
+        <div class="project-head">
+          <h3>STM32F446RE Platform &amp; 18-DOF Hexapod</h3>
+          <span class="project-badge">FLAGSHIP // ONGOING</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag">STM32F446RET6</span>
+          <span class="tag">Bare-Metal C</span>
+          <span class="tag">Linker Script</span>
+          <span class="tag">PCA9685 / MG996R</span>
+          <span class="tag">MPU6050</span>
+        </div>
+        <div class="project-grid">
+          <div class="p-row"><span class="p-label">Problem</span><span>Build a deterministic control platform from reset vector to servo actuation for a Robosap 18-DOF metal hexapod powered by a 2S LiPo.</span></div>
+          <div class="p-row"><span class="p-label">Approach</span><span>Wrote a custom linker script, vector table, <code>.data/.bss</code> startup routine with FPU enablement, 180 MHz PLL clock config, 1 ms SysTick, USART2 debug logs, TIM2 50 Hz PWM, ADC1 battery monitoring, and I2C2 driver for MPU6050 + PCA9685.</span></div>
+          <div class="p-row"><span class="p-label">Result</span><span>Verified bare-metal board bring-up on Nucleo-F446RE with stable 180 MHz execution, UART telemetry, IMU reads, and multi-channel servo PWM control.</span></div>
+          <div class="p-row"><span class="p-label">Learnt</span><span>Memory alignment, FPU context rules on Cortex-M4, and why separating power rails from logic is non-negotiable with high-torque metal-gear servos.</span></div>
+          <div class="p-row"><span class="p-label broke">What Broke</span><span>Early startup faults before clearing <code>.bss</code> properly and voltage dips under simultaneous servo stall currents; solved by tightening startup initialization order and isolating power distribution.</span></div>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/mohansudhandhiram-2k07/stm32-hexapod-platform" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+          <a href="https://www.linkedin.com/posts/mohan-sudhandhiram-m-820731375_embeddedsystems-stm32-baremetal-ugcPost-7541128854300426240-mV46/" target="_blank" rel="noopener">LinkedIn Post &rarr;</a>
+        </div>
+      </article>
+
+      <!-- 3.2 onewire-driver -->
+      <article class="project">
+        <div class="project-head">
+          <h3>onewire-driver — Layered C11 1-Wire Master</h3>
+          <span class="project-badge">DSO VERIFIED</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag">C11</span>
+          <span class="tag">Maxim AN126 / AN187</span>
+          <span class="tag">TIM6 Bit-Bang</span>
+          <span class="tag">USART1 CR3_HDSEL</span>
+        </div>
+        <div class="project-grid">
+          <div class="p-row"><span class="p-label">Problem</span><span>Implement a portable, spec-compliant 1-Wire master driver without vendor HAL dependencies, supporting multi-drop ROM enumeration across microcontrollers.</span></div>
+          <div class="p-row"><span class="p-label">Approach</span><span>Designed a layered C11 architecture directly from Maxim AN126 (timing) and AN187 (Search ROM <code>0xF0</code>). Validated multi-drop logic in Wokwi ESP32 simulation, then built two Nucleo-F446RE backends: TIM6 bit-banged (PA8) and USART1 single-wire half-duplex (PA9, <code>CR3_HDSEL</code>).</span></div>
+          <div class="p-row"><span class="p-label">Result</span><span>Clean multi-device Search ROM enumeration in simulation and hardware-verified reset/presence/read/write slot timing captured on a Siglent DSO.</span></div>
+          <div class="p-row"><span class="p-label">Learnt</span><span>Trade-offs between CPU-blocking microsecond timer bit-banging and offloading waveform timing to hardware USART half-duplex mode.</span></div>
+          <div class="p-row"><span class="p-label broke">What Broke</span><span>Initial slot timing drift caused missed presence pulses; probing the line on the DSO exposed open-drain rise-time skew and timing margins, which were fixed by tuning register delays to spec.</span></div>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/mohansudhandhiram-2k07/onewire-driver" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+        </div>
+      </article>
+
+      <!-- 3.3 CHIP-8 -->
+      <article class="project">
+        <div class="project-head">
+          <h3>CHIP-8 Virtual Machine &amp; Emulator</h3>
+          <span class="project-badge">TEST SUITE PASSED</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag">C11</span>
+          <span class="tag">SDL2</span>
+          <span class="tag">ASCII Terminal</span>
+          <span class="tag">Virtual Machine</span>
+        </div>
+        <div class="project-grid">
+          <div class="p-row"><span class="p-label">Problem</span><span>Build a complete 35-opcode CHIP-8 interpreter from scratch in portable C11 with swappable display backends.</span></div>
+          <div class="p-row"><span class="p-label">Approach</span><span>Decoupled the core fetch-decode-execute VM loop from I/O, enabling both a headless ASCII terminal renderer and an SDL2 graphical frontend under a clean GNU Make build.</span></div>
+          <div class="p-row"><span class="p-label">Result</span><span>Passes the <strong>IBM Logo</strong>, <strong>Timendus Corax+</strong>, and <strong>Flags</strong> compliance test suites.</span></div>
+          <div class="p-row"><span class="p-label">Learnt</span><span>Bitwise opcode decoding, carry/borrow flag edge cases, and keeping core emulation logic strictly independent of platform rendering libraries.</span></div>
+          <div class="p-row"><span class="p-label broke">What Broke</span><span>Subtle <code>VF</code> flag ordering bugs on arithmetic/shift instructions broke Timendus tests initially; isolating each opcode against the test suite pinned down and fixed every edge case.</span></div>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/mohansudhandhiram-2k07/chip8-emulator-c" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+        </div>
+      </article>
+
+      <!-- 3.4 ESP32 RTOS Latency Benchmark -->
+      <article class="project">
+        <div class="project-head">
+          <h3>ESP32 RTOS Latency Benchmark &amp; Polling Study</h3>
+          <span class="project-badge">SYSTEMS BENCHMARK</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag">ESP32</span>
+          <span class="tag">FreeRTOS</span>
+          <span class="tag">ESP-IDF</span>
+          <span class="tag">Latency Analysis</span>
+        </div>
+        <div class="project-grid">
+          <div class="p-row"><span class="p-label">Problem</span><span>Quantify CPU utilization, response latency, and determinism trade-offs between busy-wait polling loops and interrupt/RTOS task scheduling.</span></div>
+          <div class="p-row"><span class="p-label">Approach</span><span>Implemented paired test harnesses driving peripheral events under identical clock configurations, comparing jitter, cycle overhead, and responsiveness under synthetic load.</span></div>
+          <div class="p-row"><span class="p-label">Result</span><span>Clear, data-backed engineering criteria for when tight polling beats context-switch overhead versus when interrupts and RTOS tasks are essential.</span></div>
+          <div class="p-row"><span class="p-label">Learnt</span><span>Context-switch stacking costs and why volatile qualifiers and atomic flag handoffs prevent silent race conditions.</span></div>
+          <div class="p-row"><span class="p-label broke">What Broke</span><span>Early non-volatile shared flags got optimized out at higher compiler optimization levels (<code>-O2</code>); fixed by proper <code>volatile</code> annotations and minimal ISR design.</span></div>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/mohansudhandhiram-2k07/esp32-rtos-latency-benchmark" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+        </div>
+      </article>
+
+      <!-- 3.5 IIoT Predictive Maintenance / CogniLog -->
+      <article class="project">
+        <div class="project-head">
+          <h3>IIoT Predictive Maintenance System (CogniLog)</h3>
+          <span class="project-badge award">3RD PRIZE // FRESHATHON 2026</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag">ESP32</span>
+          <span class="tag">MPU6050</span>
+          <span class="tag">ESP-IDF / FreeRTOS</span>
+          <span class="tag">Edge Impulse</span>
+        </div>
+        <div class="project-grid">
+          <div class="p-row"><span class="p-label">Problem</span><span>Detect mechanical vibration anomalies directly at the edge to flag equipment wear before failure.</span></div>
+          <div class="p-row"><span class="p-label">Approach</span><span>Sampled MPU6050 accelerometer streams on ESP32 under ESP-IDF / FreeRTOS tasks and ran a quantized anomaly-detection model built with Edge Impulse.</span></div>
+          <div class="p-row"><span class="p-label">Result</span><span>Won <strong>3rd Prize at Freshathon 2026</strong> with a working real-time edge inference demo.</span></div>
+          <div class="p-row"><span class="p-label">Learnt</span><span>Sensor sampling stability, windowing trade-offs, and memory/latency budgeting for TinyML on microcontrollers.</span></div>
+          <div class="p-row"><span class="p-label broke">What Broke</span><span>Mounting vibration noise caused false positives during early demos; stabilized readings via cleaner mechanical mounting and consistent sampling windows.</span></div>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/mohansudhandhiram-2k07/CogniLog" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+          <a href="https://www.linkedin.com/posts/mohan-sudhandhiram-m-820731375_edgeai-tinyml-esp32-share-7462212172773892097-ycnp/" target="_blank" rel="noopener">LinkedIn Post &rarr;</a>
+        </div>
+      </article>
+
+      <!-- 3.6 AQI -->
+      <article class="project">
+        <div class="project-head">
+          <h3>Multi-Pollutant Air Quality Monitoring &amp; Prediction</h3>
+          <span class="project-badge award">GLOBAL IMPACT AWARD // IPL 2026</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag">Embedded MCU</span>
+          <span class="tag">Python</span>
+          <span class="tag">Multi-Sensor</span>
+        </div>
+        <div class="project-grid">
+          <div class="p-row"><span class="p-label">Problem</span><span>Capture multi-pollutant air quality data locally and generate short-term trend predictions.</span></div>
+          <div class="p-row"><span class="p-label">Approach</span><span>Interfaced multiple environmental sensors and streamed structured serial telemetry to a Python pipeline for analysis and forecasting.</span></div>
+          <div class="p-row"><span class="p-label">Result</span><span>Awarded the <strong>Global Impact Potential Award</strong> at SECE's Innovative Product League (IPL 2026).</span></div>
+          <div class="p-row"><span class="p-label">Learnt</span><span>End-to-end sensor calibration realities and designing clean serial telemetry frames for reliable Python ingestion.</span></div>
+          <div class="p-row"><span class="p-label broke">What Broke</span><span>Raw sensor readings drifted during warm-up periods; resolved by enforcing baseline stabilization windows before logging.</span></div>
+        </div>
+        <div class="project-links">
+          <a href="https://www.linkedin.com/posts/mohan-sudhandhiram-m-820731375_pitched-two-hardware-projects-at-seces-innovative-ugcPost-7507850592665415682-BZeD/" target="_blank" rel="noopener">LinkedIn Post &rarr;</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- 04. WORKBENCH -->
+    <section id="workbench">
+      <div class="section-tag">04 // Lab, Workbench &amp; Toolchain</div>
+      <h2>Where Things Get Built &amp; Probed</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hardware &amp; Test Gear</h3>
+          <ul>
+            <li><strong>MCUs:</strong> ST Nucleo-F446RE, STM32F407, ESP32, Arduino Uno</li>
+            <li><strong>Lab Validation:</strong> Siglent SDS 1102CML+ Digital Storage Oscilloscope &amp; CROs</li>
+            <li><strong>Hostel Workbench:</strong> 60W adjustable soldering iron, 63/37 rosin-core solder, flux paste, DT830D multimeter, perfboards</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Software, CLI &amp; CAD</h3>
+          <ul>
+            <li><strong>OS &amp; Editor:</strong> Windows 11 + Ubuntu Linux (Dual Boot), tmux, Neovim</li>
+            <li><strong>Build &amp; Debug:</strong> GNU Make, <code>arm-none-eabi-gcc</code>, <code>arm-none-eabi-gdb</code>, OpenOCD, Keil, Proteus, Multisim</li>
+            <li><strong>CAD &amp; Diagrams:</strong> Autodesk Fusion 360, Bambu Studio, Excalidraw</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. ARTIFACTS GALLERY -->
+    <section id="gallery">
+      <div class="section-tag">05 // Verification &amp; Artifacts</div>
+      <h2>Proof Strip</h2>
+      <div class="gallery-grid">
+        <div class="artifact-slot">
+          <strong>DSO Waveform Capture</strong>
+          Drop <code>assets/onewire-dso.png</code><br />1-Wire reset &amp; presence pulse
+        </div>
+        <div class="artifact-slot">
+          <strong>Hexapod Hardware Build</strong>
+          Drop <code>assets/hexapod.jpg</code><br />18-DOF STM32F446RE chassis
+        </div>
+        <div class="artifact-slot">
+          <strong>CHIP-8 ASCII Terminal</strong>
+          Drop <code>assets/chip8-ascii.png</code><br />Corax+ / IBM Logo verification
+        </div>
+        <div class="artifact-slot">
+          <strong>Architecture Diagram</strong>
+          Drop <code>assets/arch-diagram.png</code><br />Excalidraw / Fusion 360 render
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. CERTIFICATIONS -->
+    <section id="certs">
+      <div class="section-tag">06 // Certifications &amp; Credentials</div>
+      <h2>Verified Credentials</h2>
+      <ul class="cert-list">
+        <li class="cert-item">
+          <span><strong>Computer Architecture</strong> — NPTEL (IIT Madras)</span>
+          <span class="cert-meta">
+            <span class="score">90% // Elite + Top 5%</span>
+            <a href="assets/certs/Computer_Architecture_nptel.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://www.linkedin.com/posts/mohan-sudhandhiram-m-820731375_cprogramming-computerarchitecture-embeddedsystems-ugcPost-7537819084101521408-84bg/" target="_blank" rel="noopener">Post</a>
+          </span>
+        </li>
+        <li class="cert-item">
+          <span><strong>C Programming and Assembly Language</strong> — NPTEL (IIT Madras)</span>
+          <span class="cert-meta">
+            <span class="score">80% // Elite + Top 5%</span>
+            <a href="assets/certs/C_prog_and_ASM.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://www.linkedin.com/posts/mohan-sudhandhiram-m-820731375_just-wrapped-up-the-c-programming-and-assembly-share-7513757959714398208-67e8/" target="_blank" rel="noopener">Post</a>
+          </span>
+        </li>
+        <li class="cert-item">
+          <span><strong>The Joy of Computing using Python</strong> — NPTEL (IIT Madras)</span>
+          <span class="cert-meta">
+            <span class="score">93% // Elite + Gold</span>
+            <a href="assets/certs/joy_of_python_nptel.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://www.linkedin.com/posts/mohan-sudhandhiram-m-820731375_certificate-ugcPost-7462671865984036864-eRMg/" target="_blank" rel="noopener">Post</a>
+          </span>
+        </li>
+        <li class="cert-item">
+          <span><strong>Mastering Data Structures &amp; Algorithms using C and C++</strong> — Udemy (Abdul Bari)</span>
+          <span class="cert-meta">
+            <span class="score">76 Total Hours</span>
+            <a href="assets/certs/DSA_ABDUL_SIR.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://ude.my/UC-87a32d75-a960-4858-93c5-13319eaec1d4" target="_blank" rel="noopener">Verify</a>
+          </span>
+        </li>
       </ul>
-    </div>
+    </section>
 
-    <div class="rail-bottom">
-      <div class="status-line">
-        <span class="dot-live" aria-hidden="true"></span>
-        <span>process: active, uptime nominal</span>
-      </div>
-      <a href="https://github.com/mohansudhandhiram-2k07" target="_blank" rel="noopener">github.com/mohansudhandhiram-2k07</a>
-      <a href="https://www.linkedin.com/in/mohan-sudhandhiram-m-820731375/" target="_blank" rel="noopener">linkedin.com/in/mohan-sudhandhiram</a>
-      <span>sri eshwar college of engineering</span>
-      <a class="rail-resume" href="./MOHAN_SUDHANDHIRAM_M_25EC101.pdf" target="_blank" rel="noopener">resume.pdf</a>
-    </div>
-  </nav>
-
-  <!-- ============ RIGHT COLUMN — CONTENT ============ -->
-  <main class="main">
-
-    <div class="banner">
-      <img src="./BANNER.jpg" alt="Night-time electronics workbench overlooking a starfield" style="width:100%; height:100%; object-fit:cover; display:block;">
-    </div>
-
-    <!-- ---------- 0x0000 ROOT ---------- -->
-    <section id="root" class="scroll-region">
-      <div class="section-tag">0x0000 :: root</div>
-
-      <p style="font-family: var(--font-mono); font-size: 11.5px; color: var(--code-dim); margin-bottom: 18px;">
-        booting profile.elf ... <span style="color: var(--signal);">OK</span>
-      </p>
-
-      <h1 class="hero-name">Mohan Sudhandhiram M</h1>
-      <div class="hero-headline">
-        <span class="dot-live" aria-hidden="true"></span>
-        Hardware-Aware AI Engineer&nbsp;|&nbsp;Bare-Metal &amp; Edge AI
-      </div>
-
-      <p class="hero-lede">
-        Dual-degree engineering student building at the intersection of embedded
-        systems and on-device intelligence — from reset-vector firmware to
-        quantized inference running on microcontrollers with kilobytes to spare.
-      </p>
-
-      <div class="stat-grid">
-        <div class="stat">
-          <div class="stat-label">Program</div>
-          <div class="stat-value">B.E. ECE</div>
-          <div class="stat-sub">Sri Eshwar College of Engineering</div>
+    <!-- 07. GOALS -->
+    <section id="goals">
+      <div class="section-tag">07 // Goals &amp; Next Milestones</div>
+      <h2>Where I Am Heading</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Near-Term (2027)</h3>
+          <ul>
+            <li>Design a custom <strong>KiCad PCB shield</strong> for the Nucleo-F446RE hexapod.</li>
+            <li>Complete the <strong>Silicon Labs SiWx917</strong> adaptive-fidelity TinyML inference scheduling project.</li>
+            <li>Explore <strong><code>no_std</code> embedded Rust</strong> and target 2027 engineering challenges (L&amp;T CreaTech / LTTS TECHgium).</li>
+          </ul>
         </div>
-        <div class="stat">
-          <div class="stat-label">CGPA — ECE</div>
-          <div class="stat-value">9.06</div>
-          <div class="stat-sub">cumulative, ongoing</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Concurrent Degree</div>
-          <div class="stat-value">BS, Data&nbsp;Science</div>
-          <div class="stat-sub">IIT Madras</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">CGPA — IITM</div>
-          <div class="stat-value">8.67</div>
-          <div class="stat-sub">cumulative, ongoing</div>
-        </div>
-      </div>
-
-      <p style="font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); margin-bottom: 14px;">
-        // led every team below — not just a contributor
-      </p>
-      <div class="accolades">
-        <div class="accolade">
-          <span class="rank">LEAD</span>
-          <span class="desc"><strong>Smart India Hackathon 2025</strong> — <span>Team Lead, Cattle Breed Identification (national-stage build)</span></span>
-        </div>
-        <div class="accolade">
-          <span class="rank">LEAD</span>
-          <span class="desc"><strong>Pyhack Fest</strong> — <span>Team Lead — 1st Prize</span></span>
-        </div>
-        <div class="accolade">
-          <span class="rank">LEAD</span>
-          <span class="desc"><strong>Freshathon</strong> — <span>Team Lead — 3rd Special Prize</span></span>
+        <div class="card">
+          <h3>Long-Term Direction</h3>
+          <ul>
+            <li>R&amp;D roles in <strong>Embedded Systems</strong>, <strong>Firmware</strong>, and <strong>Edge AI / TinyML</strong>.</li>
+            <li>Pursue an <strong>M.Tech in Embedded Systems or Data Science &amp; AI</strong> at IISc or top IITs via GATE (EC).</li>
+          </ul>
         </div>
       </div>
     </section>
-
-    <!-- ---------- 0x0800 STACK ---------- -->
-    <section id="stack" class="scroll-region">
-      <div class="section-tag">0x0800 :: stack/ — tools &amp; competencies</div>
-      <h2 class="section-h2">Technical Stack</h2>
-
-      <div class="stack-grid">
-        <div class="stack-group">
-          <div class="stack-group-label">Languages</div>
-          <div class="stack-chip-row">
-            <span class="chip">C</span>
-            <span class="chip">C++</span>
-            <span class="chip">Python</span>
-          </div>
-        </div>
-        <div class="stack-group">
-          <div class="stack-group-label">Embedded Hardware</div>
-          <div class="stack-chip-row">
-            <span class="chip">ESP32 / ESP32-S3</span>
-            <span class="chip">STM32 (Cortex-M4)</span>
-          </div>
-        </div>
-        <div class="stack-group">
-          <div class="stack-group-label">Core Competencies</div>
-          <div class="stack-chip-row">
-            <span class="chip">Circuits</span>
-            <span class="chip">Microcontrollers</span>
-            <span class="chip">RTOS</span>
-            <span class="chip">PCB Design</span>
-            <span class="chip">MQTT</span>
-            <span class="chip">Cloud Integration</span>
-          </div>
-        </div>
-        <div class="stack-group">
-          <div class="stack-group-label">AI &amp; Data Science</div>
-          <div class="stack-chip-row">
-            <span class="chip">TinyML</span>
-            <span class="chip">Machine Learning</span>
-            <span class="chip">Computer Vision</span>
-            <span class="chip">Deep Learning</span>
-          </div>
-        </div>
-        <div class="stack-group">
-          <div class="stack-group-label">Frameworks / Platforms</div>
-          <div class="stack-chip-row">
-            <span class="chip">Edge Impulse</span>
-            <span class="chip">TensorFlow Lite Micro</span>
-          </div>
-        </div>
-      </div>
-
-      <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px;">
-        <span class="chip" style="border-color: var(--copper-soft);">DSA in C/C++ (76 hrs) — Abdul Bari</span>
-        <span class="chip" style="border-color: var(--copper-soft);">Joy of Computing using Python — NPTEL, Elite-Gold</span>
-      </div>
-    </section>
-    <section id="sys_arch" class="scroll-region">
-      <div class="section-tag">0x1000 :: sys_arch/ — low-level systems</div>
-      <h2 class="section-h2">Bare-Metal &amp; Firmware</h2>
-
-      <div class="card-grid">
-
-        <article class="card">
-          <div class="card-head">
-            <span class="card-title">AuroraRT</span>
-            <span class="card-kicker">STM32 / Cortex-M4</span>
-          </div>
-          <p class="card-body">
-            A bare-metal RTOS built from the reset vector up — no vendor HAL,
-            no borrowed abstractions. Custom boot code, a hand-rolled minimal
-            libc, and scheduler primitives written directly against the
-            Cortex-M4 core, so every context switch is fully accounted for.
-          </p>
-          <div class="chip-row">
-            <span class="chip">zero vendor HAL</span>
-            <span class="chip">custom libc</span>
-            <span class="chip">custom boot code</span>
-            <span class="chip">Cortex-M4</span>
-          </div>
-          <div class="card-links">
-            <a href="https://github.com/mohansudhandhiram-2k07/AuroraRT" target="_blank" rel="noopener">View Repository</a>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <span class="card-title">STM32 Bare-Metal Startup</span>
-            <span class="card-kicker">STM32F407VGT6 @ 168 MHz</span>
-          </div>
-          <p class="card-body">
-            A ground-up deep dive into the ARM Cortex-M4 boot sequence, no
-            HAL or CMSIS: a handwritten vector table placed at
-            <code>0x08000000</code>, a reset handler that manually copies
-            <code>.data</code> from flash to SRAM and zeroes
-            <code>.bss</code>, and a linker script written from scratch
-            defining every memory region the startup code depends on. The
-            core is brought up to its full 168 MHz via direct PLL/RCC
-            register manipulation — no library assistance.
-          </p>
-          <div class="chip-row">
-            <span class="chip">vector table @ 0x08000000</span>
-            <span class="chip">.data / .bss init</span>
-            <span class="chip">handwritten linker script</span>
-            <span class="chip">no HAL / no CMSIS</span>
-          </div>
-          <div class="card-links">
-            <a href="https://github.com/mohansudhandhiram-2k07/STM32-bareMetal-startup-from-scratch" target="_blank" rel="noopener">View Repository</a>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <span class="card-title">ESP32 Real-Time Data Ingestion Benchmark</span>
-            <span class="card-kicker">Xtensa LX6 · profiling</span>
-          </div>
-          <p class="card-body">
-            A cycle-exact profiling framework built on the internal Xtensa
-            <code>rsr.ccount</code> register, benchmarking three ingestion
-            architectures — HAL wrapper, raw memory-mapped register, and
-            FreeRTOS ISR — with loops pinned to internal SRAM
-            (<code>IRAM_ATTR</code>) and atomic spin-locks to eliminate
-            cache-miss and OS-preemption noise. Result: the standard HAL
-            is <strong style="color: var(--signal);">~9x slower</strong>
-            than the physical register limit, and an ISR context switch
-            costs a measured
-            <strong style="color: var(--signal);">410 cycles</strong> —
-            at 8 kHz sensor rates that's over 3.2M cycles/sec spent purely
-            on switching, which is the case for abandoning polling and
-            ISRs in favor of DMA-driven ingestion for high-frequency
-            TinyML pipelines.
-          </p>
-          <div class="chip-row">
-            <span class="chip">rsr.ccount profiling</span>
-            <span class="chip">IRAM_ATTR</span>
-            <span class="chip">9x HAL abstraction tax</span>
-            <span class="chip">410-cycle switch penalty</span>
-          </div>
-          <div class="card-links">
-            <a href="https://github.com/mohansudhandhiram-2k07/esp32-rtos-latency-benchmark" target="_blank" rel="noopener">View Repository</a>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- ---------- 0x2000 EDGE_AI ---------- -->
-    <section id="edge_ai" class="scroll-region">
-      <div class="section-tag">0x2000 :: edge_ai/ — tinyml &amp; iot</div>
-      <h2 class="section-h2">On-Device Intelligence</h2>
-
-      <div class="card-grid">
-
-        <article class="card">
-          <div class="card-head">
-            <span class="card-title">CogniLog</span>
-            <span class="card-kicker" style="color: var(--copper);">WIP — actively in development</span>
-          </div>
-          <p class="card-body">
-            An embedded IoT assistant that classifies focus and activity
-            state entirely on-device, using an ESP32 with an INMP441 I2S
-            microphone and TensorFlow Lite Micro — no cloud round-trip for
-            inference. Getting the audio pipeline stable surfaced two
-            hard concurrency bugs: I2S DMA starvation under WiFi task
-            contention (fixed by pinning sensor ingestion to a
-            high-priority Core-0 task) and a heap collision between the
-            network stack and the TFLite interpreter during boot (fixed
-            with a static, compile-time-sized <code>tensor_arena</code>
-            instead of runtime allocation). Metrics and MQTT telemetry
-            are still being tuned.
-          </p>
-          <div class="chip-row">
-            <span class="chip">ESP32 + INMP441 (I2S)</span>
-            <span class="chip">TensorFlow Lite Micro</span>
-            <span class="chip">static tensor arena</span>
-            <span class="chip">DMA + core-pinned FreeRTOS task</span>
-          </div>
-          <div class="card-links">
-            <a href="https://github.com/mohansudhandhiram-2k07/CogniLog" target="_blank" rel="noopener">View Repository</a>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <span class="card-title">Predictive Maintenance Node</span>
-            <span class="card-kicker">3rd Prize, Freshathon 2026</span>
-          </div>
-          <p class="card-body">
-            A scalable IIoT predictive maintenance node built on ESP32 with
-            an MPU6050 IMU, using FreeRTOS task management and I2C to
-            acquire high-frequency tri-axial vibration data for real-time
-            mechanical fault classification. Quantized neural networks and
-            DSP pipelines are deployed via the Edge Impulse C++ SDK,
-            running anomaly detection directly on the silicon with no
-            cloud round-trip — architected with multi-sensor fusion in
-            mind for future expansion.
-          </p>
-          <div class="chip-row">
-            <span class="chip">ESP32 + MPU6050</span>
-            <span class="chip">Edge Impulse C++ SDK</span>
-            <span class="chip">quantized NN + DSP</span>
-            <span class="chip">multi-sensor fusion — planned</span>
-          </div>
-          <div class="card-links">
-            <a href="https://github.com/mohansudhandhiram-2k07/esp32-tinyml-predictive-maintenance" target="_blank" rel="noopener">View Repository</a>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- ---------- 0x3000 DEV_LOG ---------- -->
-    <section id="dev_log" class="scroll-region">
-      <div class="section-tag">0x3000 :: dev_log/ — workflow</div>
-      <h2 class="section-h2">Working Environment</h2>
-
-      <div class="terminal">
-        <div class="terminal-bar">
-          <span class="terminal-dot r"></span>
-          <span class="terminal-dot y"></span>
-          <span class="terminal-dot g"></span>
-          <span class="terminal-title">mohan@sys-arch: ~/dev</span>
-        </div>
-        <div class="terminal-body">
-          <div class="ln"><span class="no">1</span><span class="prompt">$</span> neofetch --shell tmux</div>
-          <div class="ln"><span class="no">2</span><span class="comment">OS:      Ubuntu (bare install, no DE bloat)</span></div>
-          <div class="ln"><span class="no">3</span><span class="comment">Editor:  Neovim — modal, scriptable, no mouse required</span></div>
-          <div class="ln"><span class="no">4</span><span class="comment">Term:    Alacritty — GPU-rendered, zero-latency feel</span></div>
-          <div class="ln"><span class="no">5</span><span class="comment">Mux:     Tmux — persistent sessions across reboots</span></div>
-          <div class="ln"><span class="no">6</span>&nbsp;</div>
-          <div class="ln"><span class="no">7</span><span class="prompt">$</span> readelf -h firmware.elf <span class="flag">--headers</span></div>
-          <div class="ln"><span class="no">8</span><span class="path">./linker.ld</span> <span class="comment">// every section placed by hand, nothing left to a default</span></div>
-          <div class="ln"><span class="no">9</span>&nbsp;</div>
-          <div class="ln"><span class="no">10</span><span class="prompt">$</span> echo "abstraction is a choice, not a default"<span class="caret"></span></div>
-        </div>
-      </div>
-
-      <p class="dev-note">
-        A CLI-first setup by preference, not necessity: <strong>Ubuntu,
-        Neovim, Alacritty, Tmux.</strong> The same instinct carries into
-        firmware — reaching for direct memory management and hardware-register
-        manipulation over high-level abstractions, because understanding a
-        system fully means being able to see all the way down to it.
-      </p>
-    </section>
-
-    <!-- ---------- 0x4000 CONTACT ---------- -->
-    <section id="contact" class="scroll-region">
-      <div class="section-tag">0x4000 :: contact/</div>
-      <h2 class="section-h2">Get In Touch</h2>
-
-      <div class="contact-wrap">
-        <div class="contact-tile">
-          <span class="contact-tile-label">Email</span>
-          <a href="mailto:mohansudhandhiram.m2025ece@sece.ac.in">mohansudhandhiram.m2025ece@sece.ac.in</a>
-        </div>
-        <div class="contact-tile">
-          <span class="contact-tile-label">Phone</span>
-          <a href="tel:+917871391706">+91 78713 91706</a>
-        </div>
-        <div class="contact-tile">
-          <span class="contact-tile-label">GitHub</span>
-          <a href="https://github.com/mohansudhandhiram-2k07" target="_blank" rel="noopener">mohansudhandhiram-2k07</a>
-        </div>
-        <div class="contact-tile">
-          <span class="contact-tile-label">LinkedIn</span>
-          <a href="https://www.linkedin.com/in/mohan-sudhandhiram-m-820731375/" target="_blank" rel="noopener">mohan-sudhandhiram-m</a>
-        </div>
-      </div>
-
-      <a class="contact-cta" href="./MOHAN_SUDHANDHIRAM_M_25EC101.pdf" target="_blank" rel="noopener">Download Resume (PDF)</a>
-    </section>
-
-    <footer class="rail-bottom-mobile">
-      <a href="https://github.com/mohansudhandhiram-2k07" target="_blank" rel="noopener">github.com/mohansudhandhiram-2k07</a>
-      <a href="https://www.linkedin.com/in/mohan-sudhandhiram-m-820731375/" target="_blank" rel="noopener">linkedin.com/in/mohan-sudhandhiram</a>
-      <div>Sri Eshwar College of Engineering</div>
-    </footer>
 
   </main>
 
-</div>
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 Mohan Sudhandhiram M</div>
+      <div class="footer-links">
+        <a href="https://github.com/mohansudhandhiram-2k07" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/mohan-sudhandhiram-m-820731375" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mohan86108@gmail.com">mohan86108@gmail.com</a>
+        <a href="mailto:mohansudhandhiram.m2025ece@sece.ac.in">mohansudhandhiram.m2025ece@sece.ac.in</a>
+      </div>
+    </div>
+  </footer>
 
-<script>
-  // Simple intersection observer to update active nav link on scroll
-  const navLinks = document.querySelectorAll('.memmap a');
-  const sections = document.querySelectorAll('.scroll-region');
-
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.5
-  };
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        navLinks.forEach(link => {
-          link.classList.remove('active');
-          if (link.getAttribute('href').substring(1) === entry.target.id) {
-            link.classList.add('active');
-          }
-        });
-      }
-    });
-  }, observerOptions);
-
-  sections.forEach(section => {
-    observer.observe(section);
-  });
-</script>
-
+  <script>
+    function copyEmail() {
+      const email = "mohan86108@gmail.com";
+      navigator.clipboard.writeText(email).then(() => {
+        const btn = document.getElementById("copyEmailBtn");
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+    }
+  </script>
 </body>
 </html>
